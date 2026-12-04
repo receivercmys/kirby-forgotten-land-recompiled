@@ -109,10 +109,10 @@ static bool lazy_heap_predicted(bool budget_ext, bool *probe) {
     uint64_t lim = g_vk.props.limits.maxStorageBufferRange;
     if (lim && lim < HEAP_MAX) return true;  // (UHD 770 main pass: lazy 8.4 ms, 512 MB windows 8.5)
 #ifdef _WIN32
-    // The Windows AMD integrated driver accepts one import of the whole heap (the probe writes both ends) and then
-    // faults a shader read of it: device lost, as soon as a save loads. Chunks stay inside the pages it maps.
-    if (g_vk.props.vendorID == 0x1002 && g_vk.props.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU)
-        return true;
+    // The Windows AMD driver accepts one import of the whole heap (the probe writes both ends) and then faults a shader
+    // read of it: device lost, as soon as a save loads (integrated), or at the first stage's first compute pass on an
+    // RX 7900 GRE and an RX 9070 XT (3.2 GB imported). Chunks stay inside the pages it maps.
+    if (g_vk.props.vendorID == 0x1002) return true;
 #endif
 #ifdef __linux__
     // RADV / PanVK with the dma-buf heap (exec.c guest_heap_dmabuf): no import at all, so whole_import_fits doesn't apply; any
@@ -1193,12 +1193,15 @@ static void create_device(void) {
     FILE *fp = pc_load && shader_cache_tag_ok(PCACHE_TAG, tag) ? fopen(PCACHE_FILE, "rb") : NULL;
     if (!pc_load) LOG("[vk] pipeline cache: starting empty (LARECOMP_VK_PIPELINE_CACHE=0)\n");
     else if (!fp && !access(PCACHE_FILE, F_OK)) LOG("[vk] pipeline cache from another build / GPU / driver: starting a new one\n");
+    off_t on_disk = 0;
     if (fp) {
-        fseek(fp, 0, SEEK_END);
-        sz = (size_t)ftell(fp);
-        fseek(fp, 0, SEEK_SET);
-        data = malloc(sz);
-        if (fread(data, 1, sz, fp) != sz) sz = 0;
+        // (ftell's long is 32 bits on Windows: a prepared cache passes 2 GiB, read as nothing and then saved over)
+        fseeko(fp, 0, SEEK_END);
+        on_disk = ftello(fp);
+        fseeko(fp, 0, SEEK_SET);
+        sz = on_disk > 0 ? (size_t)on_disk : 0;
+        data = sz ? malloc(sz) : NULL;
+        if (!data || fread(data, 1, sz, fp) != sz) sz = 0;
         fclose(fp);
     }
     VkPipelineCacheCreateInfo pc = {.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, .initialDataSize = sz,
@@ -1209,6 +1212,7 @@ static void create_device(void) {
     }
     free(data);
     if (pc.initialDataSize) LOG("[vk] pipeline cache: loaded %zu bytes\n", pc.initialDataSize);
+    else if (on_disk > 0) LOG("[vk] pipeline cache: %lld bytes on disk not loaded: starting a new one\n", (long long)on_disk);
     pcache_saved = pc.initialDataSize;
 #ifdef VK_KHR_pipeline_binary
     if (pb.on) pb_setup();
