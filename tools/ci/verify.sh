@@ -30,6 +30,8 @@ check "shader sweep (every shader translates, validates and builds a pipeline)" 
     bash tools/verify/shader_sweep.sh "$GAME/romfs" "$OUT/shaders"
 check "stage tour (every stage loads and renders)" tools/verify/stage_tour.sh \
     bash tools/verify/stage_tour.sh "$GAME" "$OUT/tour"
+check "regressions (a movie ends by itself, the whole shader cache loads, no device lost)" tools/verify/regressions.sh \
+    bash tools/verify/regressions.sh "$GAME" "$OUT/regressions"
 
 echo; echo "ran $ran, failed $failed, not yet:${missing:- none}; output in $OUT"
 # a check that does not exist yet has not passed: green means every one ran and passed
