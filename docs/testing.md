@@ -46,6 +46,7 @@ check has run and passed.
 | Asset decode | Every RomFS file reads, every movie and sound decodes | `tools/verify/asset_check.py` |
 | Shader sweep | Every shader translates, validates and builds a pipeline on this PC's driver | `tools/verify/shader_sweep.sh` |
 | Stage tour | Every stage loads and renders without errors | `tools/verify/stage_tour.sh` |
+| Regressions | The opening ends by itself and the game goes on, the whole shader cache loads at a restart, no run loses the GPU | `tools/verify/regressions.sh` |
 
 ## Stutter on a first visit
 

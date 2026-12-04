@@ -88,6 +88,7 @@ NOTABLE = [
     ("shaders of the lists not found in the game files, or failed to prepare", re.compile(r"\[shader\] prepared \d+ \+ \d+ seen before, not found [1-9]|\[shader\] prepared .*\(([1-9]\d*) failed")),
     ("shader translation failed", re.compile(r"translate failed|pipeline failed|\[shader\] stale program")),
     ("slow shader builds (stutter)", re.compile(r"\[shader\] slow build")),
+    ("pipeline cache on disk not loaded (shaders built again during play)", re.compile(r"\[vk\] pipeline cache: \d+ bytes on disk not loaded")),
     ("settings file could not be written", re.compile(r"\[settings\] cannot write")),
     ("developer overrides (LARECOMP_*) in use", re.compile(r"\(LARECOMP_[A-Z_]+\)")),
 ]

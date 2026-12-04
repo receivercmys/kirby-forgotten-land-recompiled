@@ -2,6 +2,26 @@
 
 Versions are tagged `vX.Y.Z`. Small fixes bump the last number; features and large fixes bump the middle one.
 
+## 0.5.0
+
+**Past the car scene, AMD cards past the first steps, prepared shaders kept.**
+- **AMD Radeon on Windows:** on an RX 7900 GRE and an RX 9070 XT the game closed a few steps into the first stage (the
+  GPU was lost at the stage's first compute pass). The game's memory was given to the GPU as one 3.2 GB block, which
+  AMD's Windows driver accepts and then faults on, as it already did on AMD integrated graphics, where the game used
+  smaller blocks. Every AMD GPU on Windows now gets the smaller blocks. Not tested on an AMD card: the same path, forced
+  on an RTX 3050 Laptop over the first stage, ran at 30 fps with no fault.
+- **Movies that end by themselves:** since 0.3.0, a movie that played to its end stayed on its last frame for good. The
+  movie reader stopped answering "end of the file" to the game, so the game kept asking for more. This was the freeze at
+  the first stage's car scene, and the black screen after the opening when it wasn't skipped. Measured on an RTX 3050
+  Laptop: on 0.4.0 the unskipped opening held its last frame until the run ended (85 s later), now it ends and the
+  first stage starts.
+- **Prepared shaders kept:** a prepared shader cache is about 2.3 GB. On Windows the game read a cache over 2 GiB as
+  empty, built its shaders again while you played (holds of up to 15 s in players' logs), and then saved a small cache
+  over the prepared one. The whole cache is now read. Every install prepares its shaders once more after this update,
+  which also replaces a cache that 0.4.0 overwrote.
+- **Tests:** `tools/verify/regressions.sh` plays the opening to its end, restarts with the cache on disk, and checks that
+  no run lost the GPU.
+
 ## 0.4.0
 
 **No freeze when a guide clip ends, shaders always prepared, smoother Frame Generation.**

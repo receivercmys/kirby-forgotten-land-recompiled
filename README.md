@@ -25,7 +25,7 @@ launcher refuses other versions and the update when you pick the folder.
 
 ## Download
 
-Get `ForgottenLandRecomp-0.4.0-Windows-x64.zip` from the
+Get `ForgottenLandRecomp-0.5.0-Windows-x64.zip` from the
 [latest release](https://github.com/scarxity/kirby-forgotten-land-recompiled/releases/latest), unzip it, open
 `ForgottenLandLauncher.exe`, pick the folder that holds your `exefs` and `romfs`, then Build and Play. The zip holds
 tools only. The game code is built on your PC from your own copy, in about 7 minutes on a 16-thread PC.
@@ -53,7 +53,7 @@ from the same folder, show its settings and start it.
 
 ### Linux
 
-`ForgottenLandRecomp-0.4.0-Linux-x86_64.AppImage` is on the same release page. It is **untested by play**: it builds
+`ForgottenLandRecomp-0.5.0-Linux-x86_64.AppImage` is on the same release page. It is **untested by play**: it builds
 and passes the game-free tests in a container, but nobody has played it on Linux yet. Feedback is welcome in
 [#8](https://github.com/scarxity/kirby-forgotten-land-recompiled/issues/8), where it started.
 
