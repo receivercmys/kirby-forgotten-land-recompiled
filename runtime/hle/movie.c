@@ -22,6 +22,9 @@
 #include "../settings.h"
 
 #define MOVIE_EOS 4u
+// movie::Status for the end of the stream (Android's ERROR_END_OF_STREAM as the library maps it). The game finishes a
+// movie on it; any other failure is "try again", so a movie that played to its end stayed on its last frame.
+#define MOVIE_STATUS_END_OF_STREAM 0x2000u
 
 // ------------------------------------------------------------------ MediaData (8-byte handle)
 typedef struct { char *key; char *sval; int64_t ival; bool is_str; } MdEntry;
@@ -296,7 +299,7 @@ static void ex_select_track(Cpu *c) {
 static void ex_get_sample_track(Cpu *c) {
     Extractor *e = self_state(c);
     ex_fill(e);
-    if (!e->have_pkt) { c->x[0] = 1; return; }
+    if (!e->have_pkt) { c->x[0] = e->eof ? MOVIE_STATUS_END_OF_STREAM : 1; return; }
     uint64_t t = 0;
     for (int i = 0; i < e->ntracks; i++) if (e->map[i] == e->pkt->stream_index) t = (uint64_t)i;
     *(uint64_t *)(uintptr_t)c->x[1] = t;
@@ -307,7 +310,7 @@ static void ex_read(Cpu *c) {
     Extractor *e = self_state(c);
     MBuffer *b = BUF(c->x[1]);
     ex_fill(e);
-    if (!e->have_pkt) { c->x[0] = 1; return; }
+    if (!e->have_pkt) { c->x[0] = e->eof ? MOVIE_STATUS_END_OF_STREAM : 1; return; }
     uint32_t n = (uint32_t)e->pkt->size;
     if (n > b->capacity) { LOG("[movie] packet %u > buffer %llu\n", n, b->capacity); n = (uint32_t)b->capacity; }
     memcpy((void *)(uintptr_t)b->base, e->pkt->data, n);
@@ -325,7 +328,7 @@ static void ex_advance(Cpu *c) {
 static void ex_get_sample_time(Cpu *c) {
     Extractor *e = self_state(c);
     ex_fill(e);
-    if (!e->have_pkt) { c->x[0] = 1; return; }
+    if (!e->have_pkt) { c->x[0] = e->eof ? MOVIE_STATUS_END_OF_STREAM : 1; return; }
     AVStream *s = e->fmt->streams[e->pkt->stream_index];
     int64_t ts = e->pkt->pts != AV_NOPTS_VALUE ? e->pkt->pts : e->pkt->dts;
     *(int64_t *)(uintptr_t)c->x[1] = av_rescale_q(ts, s->time_base, (AVRational){1, 1000000});

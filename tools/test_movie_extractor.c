@@ -119,6 +119,21 @@ int main(int argc, char **argv) {
         ex_select_track(&c); ex_fill(&e);
         assert(e.have_pkt && e.pkt->size == 16 && e.pkt->data[0] == 1);
     }
+    uint8_t sample[64];
+    MBuffer buf = {.base = (uintptr_t)sample, .capacity = sizeof sample};
+    uint64_t track = 9;
+    int64_t time = -1;
+    c.x[0] = (uintptr_t)object; c.x[1] = (uintptr_t)&track; ex_get_sample_track(&c);
+    assert(c.x[0] == 0 && track == 0);
+    c.x[0] = (uintptr_t)object; c.x[1] = (uintptr_t)&buf; ex_read(&c);
+    assert(c.x[0] == 0 && buf.size == 16);
+    c.x[0] = (uintptr_t)object; ex_advance(&c);
+    c.x[0] = (uintptr_t)object; c.x[1] = (uintptr_t)&track; ex_get_sample_track(&c);
+    assert(c.x[0] == MOVIE_STATUS_END_OF_STREAM && e.eof);
+    c.x[0] = (uintptr_t)object; c.x[1] = (uintptr_t)&buf; ex_read(&c);
+    assert(c.x[0] == MOVIE_STATUS_END_OF_STREAM);
+    c.x[0] = (uintptr_t)object; c.x[1] = (uintptr_t)&time; ex_get_sample_time(&c);
+    assert(c.x[0] == MOVIE_STATUS_END_OF_STREAM && time == -1);
     open_source(&c, object, "rom:/missing.wav");
     assert(c.x[0] && !e.fmt && !e.pkt && !e.ntracks && !e.selected && packets == 0);
     ex_fill(&e);
@@ -137,5 +152,5 @@ int main(int argc, char **argv) {
     assert(remove(path) == 0);
     for (int i = 0; i < 32; i++) { decoder_cleanup(false); decoder_cleanup(true); }
     movie_reset();
-    puts("PASS: extractor source changes/failures and decoder destruction/reboot release packets, frames, queued output, scaler and RGBA");
+    puts("PASS: extractor source changes/failures, end-of-stream status at the end of the file, and decoder destruction/reboot release packets, frames, queued output, scaler and RGBA");
 }
